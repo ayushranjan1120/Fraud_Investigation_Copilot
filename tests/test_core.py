@@ -104,3 +104,29 @@ def test_max_steps_bounds_the_loop():
 def test_escalate_is_machine_checkable():
     b = A.run_alert(alert_of("high_value"), "v2_1")
     assert b["action"] == "escalate" and any("high_value_cap" in r for r in b["escalate_reasons"])
+
+
+def test_openrouter_message_conversion_and_parsing(monkeypatch):
+    import httpx
+    from copilot.llm import OpenRouterLLM, _to_openai_messages, LLMError
+    msgs = [{"role": "user", "content": "alert"},
+            {"role": "assistant", "content": [{"type": "text", "text": "go"}, {"type": "tool_use", "id": "t1", "name": "get_device", "input": {"device_id": "D"}}]},
+            {"role": "user", "content": [{"type": "tool_result", "tool_use_id": "t1", "content": "{}"}, {"type": "text", "text": "policy"}]}]
+    o = _to_openai_messages("sys", msgs)
+    assert [m["role"] for m in o] == ["system", "user", "assistant", "tool", "user"]
+    assert o[2]["tool_calls"][0]["function"]["name"] == "get_device" and o[3]["tool_call_id"] == "t1"
+
+    class R:
+        status_code = 200
+        def raise_for_status(self): pass
+        def json(self): return {"choices": [{"message": {"content": "", "tool_calls": [{"id": "c", "function": {"name": "submit_brief", "arguments": "{\"p_fraud\": 0.1}"}}]}}],
+                                "usage": {"prompt_tokens": 5, "completion_tokens": 2}}
+    monkeypatch.setattr(httpx, "post", lambda *a, **k: R())
+    out = OpenRouterLLM("small", api_key="x").step("sys", msgs, [{"name": "submit_brief", "description": "", "input_schema": {}}])
+    assert out["tool_calls"][0]["input"] == {"p_fraud": 0.1} and out["usage"]["in"] == 5
+    monkeypatch.setattr(httpx, "post", lambda *a, **k: (_ for _ in ()).throw(httpx.ConnectError("down")))
+    with pytest.raises(LLMError):
+        OpenRouterLLM("small", api_key="x").step("sys", msgs, [])
+    monkeypatch.delenv("OPENROUTER_API_KEY", raising=False)
+    with pytest.raises(LLMError):
+        OpenRouterLLM("small")

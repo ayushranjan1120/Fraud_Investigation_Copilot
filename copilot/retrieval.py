@@ -11,6 +11,12 @@ import sqlite3
 import numpy as np
 
 os.environ.setdefault("HF_HUB_OFFLINE", "1")  # use locally cached embedding models only
+for _k, _v in (("HF_HUB_DISABLE_PROGRESS_BARS", "1"), ("TQDM_DISABLE", "1"), ("TRANSFORMERS_VERBOSITY", "error"),
+               ("TOKENIZERS_PARALLELISM", "false")):
+    os.environ.setdefault(_k, _v)          # keep the terminal clean (no weight-loading bars)
+import logging  # noqa: E402
+for _n in ("huggingface_hub", "sentence_transformers", "transformers"):
+    logging.getLogger(_n).setLevel(logging.ERROR)
 from sklearn.feature_extraction.text import TfidfVectorizer
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -58,7 +64,7 @@ class Index:
         elif backend in EMBED_MODELS:
             from sentence_transformers import SentenceTransformer
             if backend not in _st_cache:
-                _st_cache[backend] = SentenceTransformer(EMBED_MODELS[backend])
+                _st_cache[backend] = SentenceTransformer(EMBED_MODELS[backend], local_files_only=True)
             self.model = _st_cache[backend]
             self.E = self.model.encode(texts, normalize_embeddings=True)
         else:

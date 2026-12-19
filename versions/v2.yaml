@@ -6,7 +6,7 @@ precedent_outcomes: [decline, escalate]   # P7: approve-outcome precedents are n
 decision:
   mode: asymmetric           # false approvals cost ~5x false declines -> approving needs much higher confidence
   decline_p_gte: 0.70
-  approve_p_lte_by_provider: {mock: 0.20, anthropic: 0.12}   # p_fraud scales differ per model family; live set calibrated from eval/results/live_v2_1_full.json (legit p<=0.12, ambiguous 0.08-0.30)
+  approve_p_lte_by_provider: {mock: 0.20, anthropic: 0.12, openrouter: 0.12}   # p_fraud scales differ per model family; live set calibrated from eval/results/live_v2_1_full.json (legit p<=0.12, ambiguous 0.08-0.30)
   approve_p_lte: 0.20      # sweep plateau 0.20-0.30; 0.40 lets 6 unsafe approvals through
   high_value_cap: 5000
   merchant_hard_decline: 0.60    # DELIBERATELY aggressive release candidate; the release gate catches the FP regression (see v2_1)

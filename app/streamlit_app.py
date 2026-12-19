@@ -33,7 +33,8 @@ ACTION_ICON = {"approve": "✅ APPROVE", "decline": "⛔ DECLINE", "escalate": "
 # ---------------- sidebar: LLM provisioning, versions, failure simulation ----------------------
 with st.sidebar:
     st.header("LLM provisioning")
-    provider = st.radio("Provider", ["mock", "anthropic"], help="mock = deterministic offline models; anthropic = real Claude")
+    provider = st.radio("Provider", ["mock", "anthropic", "openrouter"],
+                        help="mock = deterministic offline models; anthropic = real Claude; openrouter = any tool-calling model via OpenRouter")
     api_key = base_url = None
     if provider == "anthropic":
         api_key = st.text_input("Anthropic API key", type="password",
@@ -42,6 +43,17 @@ with st.sidebar:
         st.caption(f"Router tiers: small={TIERS['anthropic']['small']}, large={TIERS['anthropic']['large']}")
         try:
             make_llm("anthropic", "small", api_key=api_key, base_url=base_url)
+            st.success("Credentials found")
+        except Exception as e:  # noqa: BLE001
+            st.error(f"No usable credentials: {e}")
+    or_models = {}
+    if provider == "openrouter":
+        api_key = st.text_input("OpenRouter API key", type="password",
+                                help="Session only; leave empty to use OPENROUTER_API_KEY from the environment.") or None
+        or_models = {"small": st.text_input("Small-tier model", TIERS["openrouter"]["small"]),
+                     "large": st.text_input("Large-tier model", TIERS["openrouter"]["large"])}
+        try:
+            make_llm("openrouter", "small", api_key=api_key)
             st.success("Credentials found")
         except Exception as e:  # noqa: BLE001
             st.error(f"No usable credentials: {e}")
@@ -72,7 +84,11 @@ def alert_ids():
 
 
 def go(aid, version):
-    fac = (lambda t, **kw: make_llm("anthropic", t, api_key=api_key, base_url=base_url)) if provider == "anthropic" else None
+    fac = None
+    if provider == "anthropic":
+        fac = lambda t, **kw: make_llm("anthropic", t, api_key=api_key, base_url=base_url)  # noqa: E731
+    elif provider == "openrouter":
+        fac = lambda t, **kw: make_llm("openrouter", t, api_key=api_key, model=or_models.get(t))  # noqa: E731
     return run_alert(aid, version, provider=provider, simulate=sim, llm_factory=fac)
 
 

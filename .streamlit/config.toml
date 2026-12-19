@@ -1,0 +1,6 @@
+[server]
+fileWatcherType = "none"      # avoids torch/sentence-transformers file-watcher tracebacks in the terminal
+headless = true               # no first-run e-mail prompt
+
+[browser]
+gatherUsageStats = false

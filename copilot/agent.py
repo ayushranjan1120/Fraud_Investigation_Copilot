@@ -244,7 +244,7 @@ def run_alert(alert_id, version=None, provider="mock", simulate=(), defenses=Non
     brief["router"] = {"first_tier": tier, "why": why, "cascaded": False}
     flags = {"injection": [], "guard_blocked": [], "quarantined_notes": []}
     cache, cost, attempts, data = {}, 0.0, [], {}
-    factory = llm_factory or (lambda t, **kw: make_llm(provider, t, **{**(mock_opts or {}), **kw}))
+    factory = llm_factory or (lambda t, **kw: make_llm(provider, t, **(mock_opts or {}), **kw))
     order = [tier] + (["large"] if tier == "small" else ["small"])
     result = None
     degraded_reason = None
@@ -252,10 +252,9 @@ def run_alert(alert_id, version=None, provider="mock", simulate=(), defenses=Non
     while i < len(order):
         t = order[i]
         try:
-            llm = factory(t, simulate_fail=(f"llm:{t}" in simulate or "llm" in simulate)) \
-                if provider == "mock" else factory(t)
-            if provider == "mock" and (f"llm:{t}" in simulate or "llm" in simulate):
-                llm.simulate_fail = True
+            if f"llm:{t}" in simulate or "llm" in simulate:   # failure injection works for every provider
+                raise LLMError(f"simulated {t}-tier model outage")
+            llm = factory(t)
             sub, data, precedents, policy = _investigate(llm, cfg, alert, gw, cache, defenses, simulate, flags)
             cost += cost_usd(llm.name, llm.usage)
             result = (llm, sub, precedents, policy)

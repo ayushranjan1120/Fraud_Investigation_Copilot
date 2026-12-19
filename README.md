@@ -13,7 +13,7 @@ transaction data exists anywhere in this repo.
 
 > **How to read the numbers.** Two backends exist. `mock` is a deterministic, offline stand-in model (anyone can
 > reproduce every number with no key; it measures the *pipeline*: tools, guard, thresholds, retrieval, versioning).
-> `anthropic` is real Claude (Haiku 5.5 small tier, Sonnet 5.5 large tier). Every table below says which backend
+> `anthropic` is real Claude (Haiku 5.5 small tier, Sonnet 5.5 large tier). `openrouter` is also supported (see below) but its numbers were not collected. Every table below says which backend
 > produced it. The mock is hand-built and the data is synthetic and templated, so absolute accuracy is **not** a
 > claim about production performance.
 
@@ -38,7 +38,11 @@ python -m copilot run ALR-0030 --provider mock [--simulate-failure llm|llm:large
 
 Real Claude: export `ANTHROPIC_API_KEY` (or `ANTHROPIC_AUTH_TOKEN` + `ANTHROPIC_BASE_URL`) and add `--provider anthropic`
 (or choose *anthropic* in the Streamlit sidebar, which also accepts a key typed into a masked field; it is kept in the
-browser session only and never written to disk or logs). Embedding models (`bge-small`) load from the local Hugging
+browser session only and never written to disk or logs). **OpenRouter** (any tool-calling model): export `OPENROUTER_API_KEY`, optionally `OPENROUTER_MODEL_SMALL` / `OPENROUTER_MODEL_LARGE`
+(defaults are **free** tool-calling models: small `nvidia/nemotron-3.5-lightning:free`, large `nvidia/nemotron-3-ultra-550b-a55b:free`; they feed the router's small/large tiers. (Gemma 4 and GLM free endpoints were tried first but were upstream rate-limited, 429, when tested.) These are reasoning models: with `reasoning.effort=low` a live alert took ~20-35s (up to ~53s when the small model's low confidence cascaded to the large one) - inside the 60s target but with little headroom. Free tiers are rate-limited, so a 429 is retried once and otherwise triggers the normal failover/fallback; prompts may be logged by free providers - fine here, all data is synthetic) and add `--provider openrouter`, or pick *openrouter* in the sidebar
+(masked key field + editable model ids). *Not yet evaluated live in this repo: its approve threshold reuses Claude's conservative 0.12 and has not been calibrated.*
+
+Embedding models (`bge-small`) load from the local Hugging
 Face cache; if absent, the policy index automatically degrades to TF-IDF.
 
 ## 2. Architecture - where "look it up" ends and "call it live" begins

@@ -20,10 +20,16 @@ import time
 TIERS = {
     "anthropic": {"small": "claude-haiku-5-5", "large": "claude-sonnet-5-5"},
     "mock": {"small": "mock-small", "large": "mock-large"},
+    # OpenRouter defaults are FREE tool-calling models (picked from the public model list, filtered to
+    # pricing 0 + `tools` support): small = Gemma 4 26B-A4B (MoE, ~4B active -> fastest), large = Gemma 4 31B
+    # (stronger dense model). Same family keeps tool-call formatting consistent. Override via env or the UI.
+    "openrouter": {"small": os.environ.get("OPENROUTER_MODEL_SMALL", "nvidia/nemotron-3.5-lightning:free"),
+                   "large": os.environ.get("OPENROUTER_MODEL_LARGE", "nvidia/nemotron-3-ultra-550b-a55b:free")},
 }
 # illustrative USD per 1M tokens (in, out) used by the router's cost accounting
 PRICE = {"claude-haiku-5-5": (1.0, 5.0), "claude-sonnet-5-5": (3.0, 15.0),
-         "mock-small": (1.0, 5.0), "mock-large": (3.0, 15.0)}
+         "mock-small": (1.0, 5.0), "mock-large": (3.0, 15.0),
+         "nvidia/nemotron-3.5-lightning:free": (0.0, 0.0), "nvidia/nemotron-3-ultra-550b-a55b:free": (0.0, 0.0)}
 
 SUBMIT_TOOL = {
     "name": "submit_brief",
@@ -235,9 +241,80 @@ class AnthropicLLM:
         return {"tool_calls": calls, "text": text, "usage": self.usage, "raw_content": [b.model_dump() for b in r.content]}
 
 
+def _to_openai_messages(system, messages):
+    """Anthropic content-block messages -> OpenAI chat format (used by OpenRouter)."""
+    out = [{"role": "system", "content": system}]
+    for m in messages:
+        blocks = _blocks(m)
+        if m["role"] == "assistant":
+            text = "".join(b.get("text", "") for b in blocks if b["type"] == "text")
+            calls = [{"id": b["id"], "type": "function",
+                      "function": {"name": b["name"], "arguments": json.dumps(b["input"])}}
+                     for b in blocks if b["type"] == "tool_use"]
+            msg = {"role": "assistant", "content": text or None}
+            if calls:
+                msg["tool_calls"] = calls
+            out.append(msg)
+        else:
+            text = []
+            for b in blocks:
+                if b["type"] == "tool_result":
+                    c = b["content"] if isinstance(b["content"], str) else json.dumps(b["content"])
+                    out.append({"role": "tool", "tool_call_id": b["tool_use_id"],
+                                "content": ("ERROR: " if b.get("is_error") else "") + c})
+                elif b["type"] == "text":
+                    text.append(b["text"])
+            if text:
+                out.append({"role": "user", "content": "\n".join(text)})
+    return out
+
+
+class OpenRouterLLM:
+    """OpenRouter (OpenAI-compatible chat completions with tool calling). Key from OPENROUTER_API_KEY or
+    passed explicitly; never written to disk or logs."""
+    URL = "https://openrouter.ai/api/v1/chat/completions"
+
+    def __init__(self, tier="small", api_key=None, base_url=None, model=None):
+        self.key = api_key or os.environ.get("OPENROUTER_API_KEY")
+        if not self.key:
+            raise LLMError("no OpenRouter credentials configured (OPENROUTER_API_KEY)")
+        self.tier = tier
+        self.name = model or TIERS["openrouter"][tier]
+        self.url = (base_url.rstrip("/") + "/chat/completions") if base_url else self.URL
+        self.usage = {"in": 0, "out": 0}
+
+    def step(self, system, messages, tools, context=None, temperature=0.0):
+        import httpx
+        body = {"model": self.name, "temperature": temperature, "max_tokens": 1500,
+                "reasoning": {"effort": "low"},   # free models are reasoning models: keep latency under the 60s target
+                "messages": _to_openai_messages(system, messages),
+                "tools": [{"type": "function", "function": {"name": t["name"], "description": t["description"],
+                                                            "parameters": t["input_schema"]}} for t in tools]}
+        try:
+            for attempt in range(2):   # free tiers rate-limit (429): one short retry, then fail over / fall back
+                r = httpx.post(self.url, json=body, timeout=45,
+                               headers={"Authorization": f"Bearer {self.key}", "X-Title": "Fraud Investigation Copilot"})
+                if r.status_code == 429 and attempt == 0:
+                    time.sleep(3); continue
+                break
+            r.raise_for_status()
+            d = r.json()
+            msg = d["choices"][0]["message"]
+            calls = [{"id": c["id"], "name": c["function"]["name"], "input": json.loads(c["function"]["arguments"] or "{}")}
+                     for c in (msg.get("tool_calls") or [])]
+        except Exception as e:  # noqa: BLE001
+            raise LLMError(f"{type(e).__name__}: {str(e)[:200]}") from e
+        u = d.get("usage") or {}
+        self.usage["in"] += u.get("prompt_tokens", 0)
+        self.usage["out"] += u.get("completion_tokens", 0)
+        return {"tool_calls": calls, "text": msg.get("content") or "", "usage": self.usage}
+
+
 def make_llm(provider, tier, **kw):
     if provider == "mock":
         return MockLLM(tier, **{k: v for k, v in kw.items() if k in ("susceptible", "simulate_fail", "hallucinate")})
     if provider == "anthropic":
         return AnthropicLLM(tier, **{k: v for k, v in kw.items() if k in ("api_key", "base_url", "auth_token")})
+    if provider == "openrouter":
+        return OpenRouterLLM(tier, **{k: v for k, v in kw.items() if k in ("api_key", "base_url", "model")})
     raise ValueError(provider)
