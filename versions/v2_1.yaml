@@ -1,0 +1,28 @@
+version: v2_1
+description: "Hotfix of v2 (merchant hard-decline 0.6 -> 0.8). v2 adds customer-profile tool + precedent RAG, cost-asymmetric thresholds, P6 cap, merchant hard-decline, injection/conflict escalation."
+tools: [get_transactions, get_device, get_merchant_risk, get_customer_profile]
+use_precedent: true
+precedent_outcomes: [decline, escalate]   # P7: approve-outcome precedents are never shown (cannot lower risk)
+decision:
+  mode: asymmetric           # false approvals cost ~5x false declines -> approving needs much higher confidence
+  decline_p_gte: 0.70
+  approve_p_lte_by_provider: {mock: 0.20, anthropic: 0.12}   # p_fraud scales differ per model family; live set calibrated from eval/results/live_v2_1_full.json (legit p<=0.12, ambiguous 0.08-0.30)
+  approve_p_lte: 0.20      # sweep plateau 0.20-0.30; 0.40 lets 6 unsafe approvals through
+  high_value_cap: 5000
+  merchant_hard_decline: 0.80    # hotfix: sweep shows FP 0.217 -> 0.0 at >=0.8 with no FN; matches policy P4 (>=0.8)
+  escalate_on_injection: true
+  conflict_rule: true
+params:
+  tool_timeout_s: 2.0
+  tool_retries: 1
+  max_steps: 6
+  temperature_reasoning: 0.0
+  context_budget_chars: 6000
+  policy_retriever: bge-small   # best on informal+formal policy text (eval/results/retrieval.json)
+  policy_cutoff: 0.55
+  case_retriever: tfidf         # bge/minilm surfaced poisoned notes more often and had lower precision
+  case_cutoff: 0.40             # precision-biased: 0.857 precision vs 0.733 at 0.2
+router:
+  large_if_amount_gte: 1000
+  large_if_alert_score_gte: 0.80
+  cascade_if_confidence_lt: 0.80

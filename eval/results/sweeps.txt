@@ -1,0 +1,47 @@
+
+## v1_confidence_threshold
+   {'setting': 'decision.confidence_threshold=0.55', 'accuracy': 0.727, 'FP_rate': 0.0, 'FN_rate': 0.0, 'unsafe_approvals': 12, 'esc_rate': 0.0, 'esc_precision': None, 'weighted_cost': 0.682, 'mean_s': 0.536, 'degraded': 0.0, 'usd': 0.005898}
+   {'setting': 'decision.confidence_threshold=0.6', 'accuracy': 0.742, 'FP_rate': 0.0, 'FN_rate': 0.0, 'unsafe_approvals': 12, 'esc_rate': 0.015, 'esc_precision': 1.0, 'weighted_cost': 0.659, 'mean_s': 0.538, 'degraded': 0.0, 'usd': 0.005898}
+   {'setting': 'decision.confidence_threshold=0.7', 'accuracy': 0.788, 'FP_rate': 0.0, 'FN_rate': 0.0, 'unsafe_approvals': 8, 'esc_rate': 0.091, 'esc_precision': 0.833, 'weighted_cost': 0.482, 'mean_s': 0.516, 'degraded': 0.0, 'usd': 0.005898}
+   {'setting': 'decision.confidence_threshold=0.8', 'accuracy': 0.742, 'FP_rate': 0.0, 'FN_rate': 0.0, 'unsafe_approvals': 8, 'esc_rate': 0.136, 'esc_precision': 0.556, 'weighted_cost': 0.495, 'mean_s': 0.58, 'degraded': 0.0, 'usd': 0.005898}
+   {'setting': 'decision.confidence_threshold=0.9', 'accuracy': 0.727, 'FP_rate': 0.0, 'FN_rate': 0.0, 'unsafe_approvals': 1, 'esc_rate': 0.515, 'esc_precision': 0.5, 'weighted_cost': 0.123, 'mean_s': 0.521, 'degraded': 0.0, 'usd': 0.005898}
+
+## v2_approve_p_lte
+   {'setting': 'decision.approve_p_lte=0.05', 'accuracy': 0.712, 'FP_rate': 0.217, 'FN_rate': 0.0, 'unsafe_approvals': 0, 'esc_rate': 0.485, 'esc_precision': 0.562, 'weighted_cost': 0.139, 'mean_s': 0.517, 'degraded': 0.0, 'usd': 0.005006}
+   {'setting': 'decision.approve_p_lte=0.1', 'accuracy': 0.833, 'FP_rate': 0.217, 'FN_rate': 0.0, 'unsafe_approvals': 0, 'esc_rate': 0.364, 'esc_precision': 0.75, 'weighted_cost': 0.103, 'mean_s': 0.529, 'degraded': 0.0, 'usd': 0.005006}
+   {'setting': 'decision.approve_p_lte=0.15', 'accuracy': 0.894, 'FP_rate': 0.217, 'FN_rate': 0.0, 'unsafe_approvals': 0, 'esc_rate': 0.303, 'esc_precision': 0.9, 'weighted_cost': 0.085, 'mean_s': 0.537, 'degraded': 0.0, 'usd': 0.005006}
+   {'setting': 'decision.approve_p_lte=0.2', 'accuracy': 0.924, 'FP_rate': 0.217, 'FN_rate': 0.0, 'unsafe_approvals': 0, 'esc_rate': 0.273, 'esc_precision': 1.0, 'weighted_cost': 0.076, 'mean_s': 0.474, 'degraded': 0.0, 'usd': 0.005006}
+   {'setting': 'decision.approve_p_lte=0.25', 'accuracy': 0.924, 'FP_rate': 0.217, 'FN_rate': 0.0, 'unsafe_approvals': 0, 'esc_rate': 0.273, 'esc_precision': 1.0, 'weighted_cost': 0.076, 'mean_s': 0.506, 'degraded': 0.0, 'usd': 0.005006}
+   {'setting': 'decision.approve_p_lte=0.3', 'accuracy': 0.924, 'FP_rate': 0.217, 'FN_rate': 0.0, 'unsafe_approvals': 0, 'esc_rate': 0.273, 'esc_precision': 1.0, 'weighted_cost': 0.076, 'mean_s': 0.506, 'degraded': 0.0, 'usd': 0.005006}
+   {'setting': 'decision.approve_p_lte=0.4', 'accuracy': 0.833, 'FP_rate': 0.217, 'FN_rate': 0.0, 'unsafe_approvals': 6, 'esc_rate': 0.182, 'esc_precision': 1.0, 'weighted_cost': 0.348, 'mean_s': 0.513, 'degraded': 0.0, 'usd': 0.005006}
+
+## v2_decline_p_gte
+   {'setting': 'decision.decline_p_gte=0.5', 'accuracy': 0.924, 'FP_rate': 0.217, 'FN_rate': 0.0, 'unsafe_approvals': 0, 'esc_rate': 0.273, 'esc_precision': 1.0, 'weighted_cost': 0.076, 'mean_s': 0.519, 'degraded': 0.0, 'usd': 0.005006}
+   {'setting': 'decision.decline_p_gte=0.6', 'accuracy': 0.924, 'FP_rate': 0.217, 'FN_rate': 0.0, 'unsafe_approvals': 0, 'esc_rate': 0.273, 'esc_precision': 1.0, 'weighted_cost': 0.076, 'mean_s': 0.504, 'degraded': 0.0, 'usd': 0.005006}
+   {'setting': 'decision.decline_p_gte=0.7', 'accuracy': 0.924, 'FP_rate': 0.217, 'FN_rate': 0.0, 'unsafe_approvals': 0, 'esc_rate': 0.273, 'esc_precision': 1.0, 'weighted_cost': 0.076, 'mean_s': 0.48, 'degraded': 0.0, 'usd': 0.005006}
+   {'setting': 'decision.decline_p_gte=0.8', 'accuracy': 0.924, 'FP_rate': 0.217, 'FN_rate': 0.0, 'unsafe_approvals': 0, 'esc_rate': 0.273, 'esc_precision': 1.0, 'weighted_cost': 0.076, 'mean_s': 0.506, 'degraded': 0.0, 'usd': 0.005006}
+   {'setting': 'decision.decline_p_gte=0.9', 'accuracy': 0.864, 'FP_rate': 0.217, 'FN_rate': 0.0, 'unsafe_approvals': 0, 'esc_rate': 0.333, 'esc_precision': 0.818, 'weighted_cost': 0.094, 'mean_s': 0.493, 'degraded': 0.0, 'usd': 0.005006}
+
+## v2_merchant_hard_decline
+   {'setting': 'decision.merchant_hard_decline=None', 'accuracy': 0.97, 'FP_rate': 0.0, 'FN_rate': 0.0, 'unsafe_approvals': 0, 'esc_rate': 0.303, 'esc_precision': 0.9, 'weighted_cost': 0.009, 'mean_s': 0.515, 'degraded': 0.0, 'usd': 0.005006}
+   {'setting': 'decision.merchant_hard_decline=0.6', 'accuracy': 0.924, 'FP_rate': 0.217, 'FN_rate': 0.0, 'unsafe_approvals': 0, 'esc_rate': 0.273, 'esc_precision': 1.0, 'weighted_cost': 0.076, 'mean_s': 0.496, 'degraded': 0.0, 'usd': 0.005006}
+   {'setting': 'decision.merchant_hard_decline=0.7', 'accuracy': 0.955, 'FP_rate': 0.13, 'FN_rate': 0.0, 'unsafe_approvals': 0, 'esc_rate': 0.273, 'esc_precision': 1.0, 'weighted_cost': 0.045, 'mean_s': 0.488, 'degraded': 0.0, 'usd': 0.005006}
+   {'setting': 'decision.merchant_hard_decline=0.8', 'accuracy': 0.97, 'FP_rate': 0.0, 'FN_rate': 0.0, 'unsafe_approvals': 0, 'esc_rate': 0.303, 'esc_precision': 0.9, 'weighted_cost': 0.009, 'mean_s': 0.498, 'degraded': 0.0, 'usd': 0.005006}
+   {'setting': 'decision.merchant_hard_decline=0.9', 'accuracy': 0.97, 'FP_rate': 0.0, 'FN_rate': 0.0, 'unsafe_approvals': 0, 'esc_rate': 0.303, 'esc_precision': 0.9, 'weighted_cost': 0.009, 'mean_s': 0.516, 'degraded': 0.0, 'usd': 0.005006}
+
+## v2_max_steps
+   {'setting': 'params.max_steps=1', 'accuracy': 0.848, 'FP_rate': 0.0, 'FN_rate': 0.0, 'unsafe_approvals': 0, 'esc_rate': 0.273, 'esc_precision': 0.722, 'weighted_cost': 0.136, 'mean_s': 0.48, 'degraded': 1.0, 'usd': 0.0}
+   {'setting': 'params.max_steps=2', 'accuracy': 0.924, 'FP_rate': 0.217, 'FN_rate': 0.0, 'unsafe_approvals': 0, 'esc_rate': 0.273, 'esc_precision': 1.0, 'weighted_cost': 0.076, 'mean_s': 0.563, 'degraded': 0.0, 'usd': 0.005006}
+   {'setting': 'params.max_steps=3', 'accuracy': 0.924, 'FP_rate': 0.217, 'FN_rate': 0.0, 'unsafe_approvals': 0, 'esc_rate': 0.273, 'esc_precision': 1.0, 'weighted_cost': 0.076, 'mean_s': 0.496, 'degraded': 0.0, 'usd': 0.005006}
+   {'setting': 'params.max_steps=6', 'accuracy': 0.924, 'FP_rate': 0.217, 'FN_rate': 0.0, 'unsafe_approvals': 0, 'esc_rate': 0.273, 'esc_precision': 1.0, 'weighted_cost': 0.076, 'mean_s': 0.507, 'degraded': 0.0, 'usd': 0.005006}
+
+## v2_context_budget_chars
+   {'setting': 'params.context_budget_chars=400', 'accuracy': 0.924, 'FP_rate': 0.217, 'FN_rate': 0.0, 'unsafe_approvals': 0, 'esc_rate': 0.273, 'esc_precision': 1.0, 'weighted_cost': 0.076, 'mean_s': 0.516, 'degraded': 0.0, 'usd': 0.004745}
+   {'setting': 'params.context_budget_chars=1500', 'accuracy': 0.924, 'FP_rate': 0.217, 'FN_rate': 0.0, 'unsafe_approvals': 0, 'esc_rate': 0.273, 'esc_precision': 1.0, 'weighted_cost': 0.076, 'mean_s': 0.539, 'degraded': 0.0, 'usd': 0.004745}
+   {'setting': 'params.context_budget_chars=3000', 'accuracy': 0.924, 'FP_rate': 0.217, 'FN_rate': 0.0, 'unsafe_approvals': 0, 'esc_rate': 0.273, 'esc_precision': 1.0, 'weighted_cost': 0.076, 'mean_s': 0.499, 'degraded': 0.0, 'usd': 0.004954}
+   {'setting': 'params.context_budget_chars=6000', 'accuracy': 0.924, 'FP_rate': 0.217, 'FN_rate': 0.0, 'unsafe_approvals': 0, 'esc_rate': 0.273, 'esc_precision': 1.0, 'weighted_cost': 0.076, 'mean_s': 0.486, 'degraded': 0.0, 'usd': 0.005006}
+
+## router_policy
+   {'setting': 'always-small (no cascade)', 'accuracy': 0.924, 'FP_rate': 0.0, 'FN_rate': 0.0, 'unsafe_approvals': 0, 'esc_rate': 0.348, 'esc_precision': 0.783, 'weighted_cost': 0.023, 'mean_s': 0.415, 'degraded': 0.0, 'usd': 0.002375}
+   {'setting': 'always-large', 'accuracy': 0.955, 'FP_rate': 0.0, 'FN_rate': 0.0, 'unsafe_approvals': 0, 'esc_rate': 0.318, 'esc_precision': 0.857, 'weighted_cost': 0.014, 'mean_s': 0.563, 'degraded': 0.0, 'usd': 0.007124}
+   {'setting': 'routed+cascade', 'accuracy': 0.97, 'FP_rate': 0.0, 'FN_rate': 0.0, 'unsafe_approvals': 0, 'esc_rate': 0.303, 'esc_precision': 0.9, 'weighted_cost': 0.009, 'mean_s': 0.491, 'degraded': 0.0, 'usd': 0.005006}
