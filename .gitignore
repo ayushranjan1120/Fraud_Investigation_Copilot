@@ -1,0 +1,9 @@
+__pycache__/
+*.pyc
+.venv/
+data/*.db
+logs/*.jsonl
+versions/ACTIVE
+.env
+.streamlit/secrets.toml
+logs/

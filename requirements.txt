@@ -1,0 +1,9 @@
+fastmcp>=4.2
+anthropic>=0.97
+streamlit>=1.40
+scikit-learn>=1.5
+rank-bm25>=0.2.2
+numpy>=2.0
+pyyaml>=6.0
+pytest>=8.0
+pandas>=2.0
