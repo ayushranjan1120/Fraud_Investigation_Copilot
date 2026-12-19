@@ -112,7 +112,7 @@ def render(b):
         st.caption("Merchant name (untrusted text, shown inert):"); st.text(b["merchant_display_name"])
     if b.get("reasons"):
         st.write("**Grounded evidence** (each claim validated against tool output):")
-        st.dataframe(pd.DataFrame([{"claim": r["text"], "evidence": f"{r['ref']}.{r.get('field')}", "value": r.get("value")}
+        st.dataframe(pd.DataFrame([{"claim": r["text"], "evidence": f"{r['ref']}.{r.get('field')}", "value": str(r.get("value"))}
                                    for r in b["reasons"]]), hide_index=True, width="stretch")
     if b.get("ungrounded_dropped"):
         st.error(f"{len(b['ungrounded_dropped'])} claim(s) dropped as ungrounded")
